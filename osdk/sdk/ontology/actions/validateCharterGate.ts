@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateCharterGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,14 +47,8 @@ export namespace validateCharterGate {
       nullable: false;
       type: 'string';
     };
-    failureCount: {
-      displayName: 'FailureCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    gateName: {
-      displayName: 'GateName';
+    gateType: {
+      displayName: 'GateType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,11 +59,23 @@ export namespace validateCharterGate {
       nullable: false;
       type: 'string';
     };
-    isPassed: {
-      displayName: 'IsPassed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    passed: {
+      displayName: 'Passed';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +92,11 @@ export namespace validateCharterGate {
   };
 
   /**
-   * Evaluates a charter gate against a render plan or social post to determine whether the artifact passes governance constraints before progression.
+   * Evaluates a RenderPlan or SocialPost against charter constraints, producing a CharterGate record with pass/fail determination and validation digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +107,15 @@ export namespace validateCharterGate {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly failureCount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly gateName: ActionParam.PrimitiveType<'string'>;
+    readonly gateType: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPassed: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly passed: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace validateCharterGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Evaluates a charter gate against a render plan or social post to determine whether the artifact passes governance constraints before progression.
+     * Evaluates a RenderPlan or SocialPost against charter constraints, producing a CharterGate record with pass/fail determination and validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateCharterGate.Params,
@@ -124,28 +140,30 @@ export namespace validateCharterGate {
 }
 
 /**
- * Evaluates a charter gate against a render plan or social post to determine whether the artifact passes governance constraints before progression.
+ * Evaluates a RenderPlan or SocialPost against charter constraints, producing a CharterGate record with pass/fail determination and validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"timestamp">} evaluatedAt
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [failureCount]
- * @param {ActionParam.PrimitiveType<"string">} gateName
+ * @param {ActionParam.PrimitiveType<"string">} gateType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isPassed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} passed
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateCharterGate extends ActionDefinition<validateCharterGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateCharterGate';
-    description: 'Evaluates a charter gate against a render plan or social post to determine whether the artifact passes governance constraints before progression.';
+    description: 'Evaluates a RenderPlan or SocialPost against charter constraints, producing a CharterGate record with pass/fail determination and validation digest.';
     displayName: 'Validate Charter Gate';
     modifiedEntities: {
       CharterGate: {

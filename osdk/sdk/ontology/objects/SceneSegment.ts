@@ -17,23 +17,33 @@ import type {
 
 export namespace SceneSegment {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'durationSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'narrationText'
+    | 'narrationScript'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sequenceIndex'
+    | 'transitionType'
     | 'updatedAt'
     | 'validationDigest'
     | 'visualPrompt';
 
   export interface Links {
-    readonly parentRenderPlan: $SingleLinkAccessor<RenderPlan>;
+    readonly sceneSegments: RenderPlan.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +83,33 @@ export namespace SceneSegment {
     /**
      *   property status: active
      *
-     *   display name: 'NarrationText'
+     *   display name: 'NarrationScript'
      */
-    readonly narrationText: $PropType['string'] | undefined;
+    readonly narrationScript: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SequenceIndex'
      */
     readonly sequenceIndex: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TransitionType'
+     */
+    readonly transitionType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface SceneSegment extends $ObjectTypeDefinition {
     strictProps: SceneSegment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SceneSegment';
-    description: 'An individual scene within a render plan, mapping a portion of the kawaraban article to a visual and audio segment.';
+    description: 'A discrete temporal segment within a render plan, representing one visual scene with associated narration timing and transition metadata.';
     displayName: 'Scene Segment';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface SceneSegment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentRenderPlan: $ObjectMetadata.Link<RenderPlan, false>;
+      sceneSegments: $ObjectMetadata.Link<RenderPlan, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +224,33 @@ export interface SceneSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NarrationText'
+       *   display name: 'NarrationScript'
        */
-      narrationText: $PropertyDef<'string', 'nullable', 'single'>;
+      narrationScript: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SequenceIndex'
        */
       sequenceIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TransitionType'
+       */
+      transitionType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

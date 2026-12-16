@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace transitionSocialPostState {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    atProtocolUri: {
+      displayName: 'AtProtocolUri';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,22 +53,34 @@ export namespace transitionSocialPostState {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
-    postText: {
-      displayName: 'PostText';
+    postState: {
+      displayName: 'PostState';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    state: {
-      displayName: 'State';
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    renderPlanId: {
+      displayName: 'RenderPlanId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -74,9 +98,13 @@ export namespace transitionSocialPostState {
   };
 
   /**
-   * Advances a social post through its state machine lifecycle, moving from draft to review to published or rejected states.
+   * Advances a SocialPost through its state machine (draft → queued → published → archived) with state transition validation.
    */
   export interface Params {
+    readonly atProtocolUri: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,11 +115,15 @@ export namespace transitionSocialPostState {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly postText: ActionParam.PrimitiveType<'string'>;
+    readonly postState: ActionParam.PrimitiveType<'string'>;
 
-    readonly state: ActionParam.PrimitiveType<'string'>;
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly renderPlanId: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +133,7 @@ export namespace transitionSocialPostState {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Advances a social post through its state machine lifecycle, moving from draft to review to published or rejected states.
+     * Advances a SocialPost through its state machine (draft → queued → published → archived) with state transition validation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: transitionSocialPostState.Params,
@@ -116,27 +148,31 @@ export namespace transitionSocialPostState {
 }
 
 /**
- * Advances a social post through its state machine lifecycle, moving from draft to review to published or rejected states.
+ * Advances a SocialPost through its state machine (draft → queued → published → archived) with state transition validation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} atProtocolUri
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isPublished
- * @param {ActionParam.PrimitiveType<"string">} postText
- * @param {ActionParam.PrimitiveType<"string">} state
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} postState
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} renderPlanId
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface transitionSocialPostState extends ActionDefinition<transitionSocialPostState.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'transitionSocialPostState';
-    description: 'Advances a social post through its state machine lifecycle, moving from draft to review to published or rejected states.';
+    description: 'Advances a SocialPost through its state machine (draft → queued → published → archived) with state transition validation.';
     displayName: 'Transition Social Post State';
     modifiedEntities: {
       SocialPost: {

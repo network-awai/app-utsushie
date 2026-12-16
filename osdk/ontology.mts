@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-utsushie under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objKawarabanArticle = defineObject({
   apiName: "KawarabanArticle",
   displayName: "Kawaraban Article",
   pluralDisplayName: "Kawaraban Articles",
-  description: "A bounded news record from the kawaraban (瓦版) printed broadsheet source medium, serving as the input artifact for utsushie video projection.",
+  description: "A bounded news article record sourced from the etzhayyim/com-etzhayyim-kawaraban wire medium, serving as the sole input artifact for utsushie rendering.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,13 +136,15 @@ export const objKawarabanArticle = defineObject({
     entityId: str(),
     headline: str(),
     bodyText: str(),
-    publishedAt: ts(),
-    editionNumber: int(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publicationDate: ts(),
+    sourceWireId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,20 +154,22 @@ export const objRenderPlan = defineObject({
   apiName: "RenderPlan",
   displayName: "Render Plan",
   pluralDisplayName: "Render Plans",
-  description: "A deterministic plan containing scenes and narration sequences produced by the render_plan method, ready for video assembly without model invocation at R0.",
+  description: "An offline render-plan artifact that specifies how a kawaraban article is to be transformed into a narrated multilingual video, including scene segmentation and audio track configu",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sceneCount: int(),
+    sourceArticleId: str(),
     totalDurationSeconds: dbl(),
     narrationLanguage: str(),
-    isDeterministic: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -131,7 +179,7 @@ export const objSceneSegment = defineObject({
   apiName: "SceneSegment",
   displayName: "Scene Segment",
   pluralDisplayName: "Scene Segments",
-  description: "An individual scene within a render plan, mapping a portion of the kawaraban article to a visual and audio segment.",
+  description: "A discrete temporal segment within a render plan, representing one visual scene with associated narration timing and transition metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -139,12 +187,16 @@ export const objSceneSegment = defineObject({
     entityId: str(),
     sequenceIndex: int(),
     durationSeconds: dbl(),
+    narrationScript: str(),
     visualPrompt: str(),
-    narrationText: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    transitionType: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -154,19 +206,23 @@ export const objSocialPost = defineObject({
   apiName: "SocialPost",
   displayName: "Social Post",
   pluralDisplayName: "Social Posts",
-  description: "A social media post managed through the state machine, representing the AT Protocol presentation edge for utsushie video distribution.",
+  description: "A distribution artifact representing a rendered utsushie video ready for publication on the Aozora/AT Protocol presentation edge.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    postText: str(),
-    state: str(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    renderPlanId: str(),
+    postState: str(),
+    atProtocolUri: str(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,20 +232,22 @@ export const objCharterGate = defineObject({
   apiName: "CharterGate",
   displayName: "Charter Gate",
   pluralDisplayName: "Charter Gates",
-  description: "A governance gate that validates render plans and social posts against repository charter contracts before allowing progression.",
+  description: "A governance checkpoint artifact that validates whether a render plan or social post satisfies charter constraints before allowing execution or publication.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    gateName: str(),
-    isPassed: bool(),
+    gateType: str(),
+    passed: bool(),
     evaluatedAt: ts(),
-    failureCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,29 +257,32 @@ export const objMurakumoRecord = defineObject({
   apiName: "MurakumoRecord",
   displayName: "Murakumo Record",
   pluralDisplayName: "Murakumo Records",
-  description: "A record in the murakumo (雲) orchestration layer that coordinates render plan generation and social post lifecycle across the utsushie pipeline.",
+  description: "An orchestration record tracking the full lifecycle of a Murakumo run, which coordinates render plan generation, charter gate validation, and social post publication.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    orchestrationState: str(),
-    lastRunAt: ts(),
-    runCount: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    runStatus: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    retryCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkKawarabanArticleToRenderPlan = defineLink({
-  apiName: "kawarabanArticleToRenderPlan",
+export const linkRenderPlanForArticle = defineLink({
+  apiName: "renderPlanForArticle",
   one: {
-    object: objKawarabanArticle,
+    object: objRenderPlan,
     metadata: {
       apiName: "renderPlans",
       displayName: "renderPlans",
@@ -230,7 +291,7 @@ export const linkKawarabanArticleToRenderPlan = defineLink({
     },
   },
   toMany: {
-    object: objRenderPlan,
+    object: objKawarabanArticle,
     metadata: {
       apiName: "sourceArticle",
       displayName: "sourceArticle",
@@ -241,10 +302,10 @@ export const linkKawarabanArticleToRenderPlan = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRenderPlanToSceneSegment = defineLink({
-  apiName: "renderPlanToSceneSegment",
+export const linkSceneSegmentOfPlan = defineLink({
+  apiName: "sceneSegmentOfPlan",
   one: {
-    object: objRenderPlan,
+    object: objSceneSegment,
     metadata: {
       apiName: "sceneSegments",
       displayName: "sceneSegments",
@@ -253,21 +314,21 @@ export const linkRenderPlanToSceneSegment = defineLink({
     },
   },
   toMany: {
-    object: objSceneSegment,
+    object: objRenderPlan,
     metadata: {
-      apiName: "parentRenderPlan",
-      displayName: "parentRenderPlan",
-      pluralDisplayName: "parentRenderPlan",
+      apiName: "parentPlan",
+      displayName: "parentPlan",
+      pluralDisplayName: "parentPlan",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRenderPlanToSocialPost = defineLink({
-  apiName: "renderPlanToSocialPost",
+export const linkSocialPostFromPlan = defineLink({
+  apiName: "socialPostFromPlan",
   one: {
-    object: objRenderPlan,
+    object: objSocialPost,
     metadata: {
       apiName: "socialPosts",
       displayName: "socialPosts",
@@ -276,72 +337,118 @@ export const linkRenderPlanToSocialPost = defineLink({
     },
   },
   toMany: {
-    object: objSocialPost,
+    object: objRenderPlan,
     metadata: {
-      apiName: "sourceRenderPlan",
-      displayName: "sourceRenderPlan",
-      pluralDisplayName: "sourceRenderPlan",
+      apiName: "sourcePlan",
+      displayName: "sourcePlan",
+      pluralDisplayName: "sourcePlan",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCharterGateToRenderPlan = defineLink({
-  apiName: "charterGateToRenderPlan",
+export const linkCharterGateForArtifact = defineLink({
+  apiName: "charterGateForArtifact",
   one: {
     object: objCharterGate,
     metadata: {
-      apiName: "gatedRenderPlans",
-      displayName: "gatedRenderPlans",
-      pluralDisplayName: "gatedRenderPlans",
+      apiName: "charterGates",
+      displayName: "charterGates",
+      pluralDisplayName: "charterGates",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objRenderPlan,
     metadata: {
-      apiName: "gatingCharterGate",
-      displayName: "gatingCharterGate",
-      pluralDisplayName: "gatingCharterGate",
+      apiName: "gatedArtifact",
+      displayName: "gatedArtifact",
+      pluralDisplayName: "gatedArtifact",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMurakumoRecordToRenderPlan = defineLink({
-  apiName: "murakumoRecordToRenderPlan",
+export const linkMurakumoOrchestrates = defineLink({
+  apiName: "murakumoOrchestrates",
   one: {
     object: objMurakumoRecord,
     metadata: {
-      apiName: "orchestratedRenderPlans",
-      displayName: "orchestratedRenderPlans",
-      pluralDisplayName: "orchestratedRenderPlans",
+      apiName: "orchestratedPlans",
+      displayName: "orchestratedPlans",
+      pluralDisplayName: "orchestratedPlans",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objRenderPlan,
     metadata: {
-      apiName: "orchestratingMurakumoRecord",
-      displayName: "orchestratingMurakumoRecord",
-      pluralDisplayName: "orchestratingMurakumoRecord",
+      apiName: "orchestratingRun",
+      displayName: "orchestratingRun",
+      pluralDisplayName: "orchestratingRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "utsushieNewsVideoToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "utsushieNewsVideoGovernedRecords",
+      displayName: "utsushieNewsVideoGovernedRecords",
+      pluralDisplayName: "utsushieNewsVideoGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKawarabanArticle,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "utsushieNewsVideoToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "utsushieNewsVideoDomainItems",
+      displayName: "utsushieNewsVideoDomainItems",
+      pluralDisplayName: "utsushieNewsVideoDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKawarabanArticle,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionGenerateRenderPlan = defineCreateObjectAction({
   objectType: objRenderPlan,
   apiName: "generate-render-plan",
   displayName: "Generate Render Plan",
-  description: "Produces a deterministic render plan from a kawaraban article by invoking the render_plan method, generating scenes and narration without model calls at R0.",
+  description: "Creates a new RenderPlan from a KawarabanArticle, computing scene segments, narration language, and total duration based on article length and content analysis.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sceneCount: reqInt(),
+    sourceArticleId: reqStr(),
     totalDurationSeconds: reqDbl(),
     narrationLanguage: reqStr(),
     egressPermitted: reqBool(),
@@ -356,51 +463,13 @@ export const actionValidateCharterGate = defineCreateObjectAction({
   objectType: objCharterGate,
   apiName: "validate-charter-gate",
   displayName: "Validate Charter Gate",
-  description: "Evaluates a charter gate against a render plan or social post to determine whether the artifact passes governance constraints before progression.",
+  description: "Evaluates a RenderPlan or SocialPost against charter constraints, producing a CharterGate record with pass/fail determination and validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    gateName: reqStr(),
-    isPassed: reqBool(),
+    gateType: reqStr(),
+    passed: reqBool(),
     evaluatedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionTransitionSocialPostState = defineCreateObjectAction({
-  objectType: objSocialPost,
-  apiName: "transition-social-post-state",
-  displayName: "Transition Social Post State",
-  description: "Advances a social post through its state machine lifecycle, moving from draft to review to published or rejected states.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    postText: reqStr(),
-    state: reqStr(),
-    isPublished: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionOrchestrateMurakumoRun = defineCreateObjectAction({
-  objectType: objMurakumoRecord,
-  apiName: "orchestrate-murakumo-run",
-  displayName: "Orchestrate Murakumo Run",
-  description: "Triggers a new pipeline run in the murakumo orchestration layer, coordinating render plan generation and social post distribution.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    orchestrationState: reqStr(),
-    lastRunAt: reqTs(),
-    runCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +482,51 @@ export const actionPublishSocialPost = defineCreateObjectAction({
   objectType: objSocialPost,
   apiName: "publish-social-post",
   displayName: "Publish Social Post",
-  description: "Publishes a validated social post to the AT Protocol presentation edge, making the utsushie video content available on the network.",
+  description: "Transitions a SocialPost from queued state to published, assigning an AT Protocol URI and recording the publication timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    postText: reqStr(),
-    state: reqStr(),
-    isPublished: reqBool(),
+    renderPlanId: reqStr(),
+    postState: reqStr(),
+    atProtocolUri: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionTransitionSocialPostState = defineCreateObjectAction({
+  objectType: objSocialPost,
+  apiName: "transition-social-post-state",
+  displayName: "Transition Social Post State",
+  description: "Advances a SocialPost through its state machine (draft → queued → published → archived) with state transition validation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    renderPlanId: reqStr(),
+    postState: reqStr(),
+    atProtocolUri: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionOrchestrateMurakumoRun = defineCreateObjectAction({
+  objectType: objMurakumoRecord,
+  apiName: "orchestrate-murakumo-run",
+  displayName: "Orchestrate Murakumo Run",
+  description: "Initiates or resumes a Murakumo orchestration run that coordinates render plan generation, charter gate validation, and social post publication in sequence.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    runStatus: reqStr(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-utsushie")
   (:iri-base "https://itonami.cloud/ns/utsushie-news-video#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :utsushie-news-video/KawarabanArticle
     (:extends [:kotoba/Resource])
-    (:implements [:utsushie-news-video/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :utsushie-news-video/entityId)
-    (:required [:utsushie-news-video/entityId :utsushie-news-video/headline :utsushie-news-video/bodyText :utsushie-news-video/publishedAt :utsushie-news-video/editionNumber :utsushie-news-video/isVerified])
-    (:invariant "A KawarabanArticle must remain immutable once ingested; utsushie is a medium, never a source (G11).")
-    (:meaning "Enforces that kawaraban articles are treated as bounded source records and never as mutable data within the utsushie medium."))
+    (:required [:utsushie-news-video/entityId :utsushie-news-video/headline :utsushie-news-video/bodyText :utsushie-news-video/publicationDate :utsushie-news-video/sourceWireId])
+    (:invariant "A KawarabanArticle must originate from the etzhayyim/com-etzhayyim-kawaraban wire; utsushie never produces source content (G11: medium, neve")
+    (:meaning "Source boundary enforcement"))
 
   (class :utsushie-news-video/RenderPlan
     (:extends [:kotoba/Resource])
-    (:implements [:utsushie-news-video/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :utsushie-news-video/entityId)
-    (:required [:utsushie-news-video/entityId :utsushie-news-video/sceneCount :utsushie-news-video/totalDurationSeconds :utsushie-news-video/narrationLanguage :utsushie-news-video/isDeterministic])
-    (:invariant "A RenderPlan with isDeterministic=true must have been produced without model invocation; any non-deterministic plan must be flagged separate")
-    (:meaning "Guarantees that render plans produced at R0 are fully deterministic and do not invoke any model."))
+    (:required [:utsushie-news-video/entityId :utsushie-news-video/sourceArticleId :utsushie-news-video/totalDurationSeconds :utsushie-news-video/narrationLanguage])
+    (:invariant "A RenderPlan cannot transition to VALIDATE_AND_EXECUTE mode unless its validationDigest matches a passing CharterGate evaluation.")
+    (:meaning "Execution admission control"))
 
   (class :utsushie-news-video/SceneSegment
     (:extends [:kotoba/Resource])
-    (:implements [:utsushie-news-video/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :utsushie-news-video/entityId)
-    (:required [:utsushie-news-video/entityId :utsushie-news-video/sequenceIndex :utsushie-news-video/durationSeconds :utsushie-news-video/visualPrompt :utsushie-news-video/narrationText])
-    (:invariant "A RenderPlan or SocialPost cannot transition to a published state unless all associated CharterGate records have isPassed=true.")
-    (:meaning "Ensures that no render plan or social post progresses past governance without passing all applicable charter gates."))
+    (:required [:utsushie-news-video/entityId :utsushie-news-video/sequenceIndex :utsushie-news-video/durationSeconds :utsushie-news-video/narrationScript :utsushie-news-video/visualPrompt :utsushie-news-video/transitionType])
+    (:invariant "A SocialPost may only be published when egressPermitted is true per Green-Cross ADR-2608130100.")
+    (:meaning "Egress posture enforcement"))
 
   (class :utsushie-news-video/SocialPost
     (:extends [:kotoba/Resource])
-    (:implements [:utsushie-news-video/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :utsushie-news-video/entityId)
-    (:required [:utsushie-news-video/entityId :utsushie-news-video/postText :utsushie-news-video/state :utsushie-news-video/isPublished])
-    (:invariant "A SocialPost must follow the defined state machine transitions; no state may be skipped or reversed without explicit governance action.")
-    (:meaning "Defines the valid state transitions for social posts within the AT Protocol presentation edge."))
+    (:required [:utsushie-news-video/entityId :utsushie-news-video/renderPlanId :utsushie-news-video/postState :utsushie-news-video/atProtocolUri :utsushie-news-video/publishedAt])
+    (:invariant "A MurakumoRecord with runStatus 'complete' must not be re-orchestrated; retryCount tracks idempotent re-attempts within an incomplete run.")
+    (:meaning "Orchestration idempotency"))
 
   (class :utsushie-news-video/CharterGate
     (:extends [:kotoba/Resource])
-    (:implements [:utsushie-news-video/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :utsushie-news-video/entityId)
-    (:required [:utsushie-news-video/entityId :utsushie-news-video/gateName :utsushie-news-video/isPassed :utsushie-news-video/evaluatedAt :utsushie-news-video/failureCount])
-    (:invariant "A MurakumoRecord may orchestrate render plans and social posts but must not mutate KawarabanArticle records or cross into etzhayyim organism")
-    (:meaning "Bounds the murakumo orchestration layer to coordinate only within the utsushie pipeline, never reaching into the kawaraban source organism."))
+    (:required [:utsushie-news-video/entityId :utsushie-news-video/gateType :utsushie-news-video/passed :utsushie-news-video/evaluatedAt])
+    (:invariant "SceneSegments within a RenderPlan must form a contiguous sequence with no gaps in sequenceIndex and total duration equal to the sum of indiv")
+    (:meaning "Temporal consistency"))
 
   (class :utsushie-news-video/MurakumoRecord
     (:extends [:kotoba/Resource])
-    (:implements [:utsushie-news-video/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :utsushie-news-video/entityId)
-    (:required [:utsushie-news-video/entityId :utsushie-news-video/orchestrationState :utsushie-news-video/lastRunAt :utsushie-news-video/runCount :utsushie-news-video/isActive])
+    (:required [:utsushie-news-video/entityId :utsushie-news-video/runStatus :utsushie-news-video/startedAt :utsushie-news-video/completedAt :utsushie-news-video/retryCount])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record in the murakumo (雲) orchestration layer that coordinates render plan generation and social post lifecycle across the utsushie pipeline."))
+    (:meaning "An orchestration record tracking the full lifecycle of a Murakumo run, which coordinates render plan generation, charter gate validation, and social post publication."))
 
-  (relation :utsushie-news-video/kawarabanArticleToRenderPlan
-    (:from :utsushie-news-video/KawarabanArticle)
+  (relation :utsushie-news-video/renderPlanForArticle
+    (:from :utsushie-news-video/RenderPlan)
+    (:to :utsushie-news-video/KawarabanArticle)
+    (:foreign-key :utsushie-news-video/entityId))
+
+  (relation :utsushie-news-video/sceneSegmentOfPlan
+    (:from :utsushie-news-video/SceneSegment)
     (:to :utsushie-news-video/RenderPlan)
     (:foreign-key :utsushie-news-video/entityId))
 
-  (relation :utsushie-news-video/renderPlanToSceneSegment
-    (:from :utsushie-news-video/RenderPlan)
-    (:to :utsushie-news-video/SceneSegment)
+  (relation :utsushie-news-video/socialPostFromPlan
+    (:from :utsushie-news-video/SocialPost)
+    (:to :utsushie-news-video/RenderPlan)
     (:foreign-key :utsushie-news-video/entityId))
 
-  (relation :utsushie-news-video/renderPlanToSocialPost
-    (:from :utsushie-news-video/RenderPlan)
-    (:to :utsushie-news-video/SocialPost)
-    (:foreign-key :utsushie-news-video/entityId))
-
-  (relation :utsushie-news-video/charterGateToRenderPlan
+  (relation :utsushie-news-video/charterGateForArtifact
     (:from :utsushie-news-video/CharterGate)
     (:to :utsushie-news-video/RenderPlan)
     (:foreign-key :utsushie-news-video/entityId))
 
-  (relation :utsushie-news-video/murakumoRecordToRenderPlan
+  (relation :utsushie-news-video/murakumoOrchestrates
     (:from :utsushie-news-video/MurakumoRecord)
     (:to :utsushie-news-video/RenderPlan)
     (:foreign-key :utsushie-news-video/entityId))
+
+  (cross-relation :utsushie-news-video/utsushieNewsVideoToRepositoryAnchor
+    (:from :utsushie-news-video/KawarabanArticle)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :utsushie-news-video/repositoryAnchorId))
+
+  (cross-relation :utsushie-news-video/utsushieNewsVideoToCanonicalParent
+    (:from :utsushie-news-video/KawarabanArticle)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :utsushie-news-video/canonicalTargetId))
 
   (action :utsushie-news-video/generate-render-plan
     (:target :utsushie-news-video/RenderPlan)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Produces a deterministic render plan from a kawaraban article by invoking the render_plan method, generating scenes and narration without model calls at R0."))
+    (:meaning "Creates a new RenderPlan from a KawarabanArticle, computing scene segments, narration language, and total duration based on article length and content analysis."))
 
   (action :utsushie-news-video/validate-charter-gate
     (:target :utsushie-news-video/CharterGate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluates a charter gate against a render plan or social post to determine whether the artifact passes governance constraints before progression."))
-
-  (action :utsushie-news-video/transition-social-post-state
-    (:target :utsushie-news-video/SocialPost)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Advances a social post through its state machine lifecycle, moving from draft to review to published or rejected states."))
-
-  (action :utsushie-news-video/orchestrate-murakumo-run
-    (:target :utsushie-news-video/MurakumoRecord)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Triggers a new pipeline run in the murakumo orchestration layer, coordinating render plan generation and social post distribution."))
+    (:meaning "Evaluates a RenderPlan or SocialPost against charter constraints, producing a CharterGate record with pass/fail determination and validation digest."))
 
   (action :utsushie-news-video/publish-social-post
     (:target :utsushie-news-video/SocialPost)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publishes a validated social post to the AT Protocol presentation edge, making the utsushie video content available on the network."))
+    (:meaning "Transitions a SocialPost from queued state to published, assigning an AT Protocol URI and recording the publication timestamp."))
+
+  (action :utsushie-news-video/transition-social-post-state
+    (:target :utsushie-news-video/SocialPost)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advances a SocialPost through its state machine (draft → queued → published → archived) with state transition validation."))
+
+  (action :utsushie-news-video/orchestrate-murakumo-run
+    (:target :utsushie-news-video/MurakumoRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates or resumes a Murakumo orchestration run that coordinates render plan generation, charter gate validation, and social post publication in sequence."))
 
 )

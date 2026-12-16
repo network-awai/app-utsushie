@@ -17,23 +17,31 @@ import type {
 
 export namespace CharterGate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'evaluatedAt'
     | 'executionMode'
-    | 'failureCount'
-    | 'gateName'
+    | 'gateType'
     | 'governanceStatus'
-    | 'isPassed'
+    | 'ontologyVerificationState'
+    | 'passed'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatedRenderPlans: RenderPlan.ObjectSet;
+    readonly charterGates: RenderPlan.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +75,9 @@ export namespace CharterGate {
     /**
      *   property status: active
      *
-     *   display name: 'FailureCount'
+     *   display name: 'GateType'
      */
-    readonly failureCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GateName'
-     */
-    readonly gateName: $PropType['string'] | undefined;
+    readonly gateType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +87,21 @@ export namespace CharterGate {
     /**
      *   property status: active
      *
-     *   display name: 'IsPassed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPassed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Passed'
+     */
+    readonly passed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface CharterGate extends $ObjectTypeDefinition {
     strictProps: CharterGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CharterGate';
-    description: 'A governance gate that validates render plans and social posts against repository charter contracts before allowing progression.';
+    description: 'A governance checkpoint artifact that validates whether a render plan or social post satisfies charter constraints before allowing execution or publication.';
     displayName: 'Charter Gate';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface CharterGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatedRenderPlans: $ObjectMetadata.Link<RenderPlan, true>;
+      charterGates: $ObjectMetadata.Link<RenderPlan, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +204,9 @@ export interface CharterGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FailureCount'
+       *   display name: 'GateType'
        */
-      failureCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GateName'
-       */
-      gateName: $PropertyDef<'string', 'nullable', 'single'>;
+      gateType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +216,21 @@ export interface CharterGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPassed'
+       *   display name: 'OntologyVerificationState'
        */
-      isPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Passed'
+       */
+      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

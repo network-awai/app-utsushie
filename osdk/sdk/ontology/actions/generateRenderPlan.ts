@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateRenderPlan {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,23 +47,29 @@ export namespace generateRenderPlan {
       nullable: false;
       type: 'string';
     };
-    isDeterministic: {
-      displayName: 'IsDeterministic';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     narrationLanguage: {
       displayName: 'NarrationLanguage';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sceneCount: {
-      displayName: 'SceneCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceArticleId: {
+      displayName: 'SourceArticleId';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     totalDurationSeconds: {
       displayName: 'TotalDurationSeconds';
@@ -80,9 +92,11 @@ export namespace generateRenderPlan {
   };
 
   /**
-   * Produces a deterministic render plan from a kawaraban article by invoking the render_plan method, generating scenes and narration without model calls at R0.
+   * Creates a new RenderPlan from a KawarabanArticle, computing scene segments, narration language, and total duration based on article length and content analysis.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,11 +107,13 @@ export namespace generateRenderPlan {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeterministic?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly narrationLanguage: ActionParam.PrimitiveType<'string'>;
 
-    readonly sceneCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceArticleId: ActionParam.PrimitiveType<'string'>;
 
     readonly totalDurationSeconds: ActionParam.PrimitiveType<'double'>;
 
@@ -109,7 +125,7 @@ export namespace generateRenderPlan {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produces a deterministic render plan from a kawaraban article by invoking the render_plan method, generating scenes and narration without model calls at R0.
+     * Creates a new RenderPlan from a KawarabanArticle, computing scene segments, narration language, and total duration based on article length and content analysis.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateRenderPlan.Params,
@@ -124,20 +140,22 @@ export namespace generateRenderPlan {
 }
 
 /**
- * Produces a deterministic render plan from a kawaraban article by invoking the render_plan method, generating scenes and narration without model calls at R0.
+ * Creates a new RenderPlan from a KawarabanArticle, computing scene segments, narration language, and total duration based on article length and content analysis.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeterministic]
  * @param {ActionParam.PrimitiveType<"string">} narrationLanguage
- * @param {ActionParam.PrimitiveType<"integer">} sceneCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceArticleId
  * @param {ActionParam.PrimitiveType<"double">} totalDurationSeconds
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +163,7 @@ export namespace generateRenderPlan {
 export interface generateRenderPlan extends ActionDefinition<generateRenderPlan.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateRenderPlan';
-    description: 'Produces a deterministic render plan from a kawaraban article by invoking the render_plan method, generating scenes and narration without model calls at R0.';
+    description: 'Creates a new RenderPlan from a KawarabanArticle, computing scene segments, narration language, and total duration based on article length and content analysis.';
     displayName: 'Generate Render Plan';
     modifiedEntities: {
       RenderPlan: {

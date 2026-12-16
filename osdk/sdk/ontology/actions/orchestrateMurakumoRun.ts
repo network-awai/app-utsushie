@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace orchestrateMurakumoRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,29 +53,35 @@ export namespace orchestrateMurakumoRun {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastRunAt: {
-      displayName: 'LastRunAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
-    orchestrationState: {
-      displayName: 'OrchestrationState';
+    retryCount: {
+      displayName: 'RetryCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    runStatus: {
+      displayName: 'RunStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    runCount: {
-      displayName: 'RunCount';
+    startedAt: {
+      displayName: 'StartedAt';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +98,13 @@ export namespace orchestrateMurakumoRun {
   };
 
   /**
-   * Triggers a new pipeline run in the murakumo orchestration layer, coordinating render plan generation and social post distribution.
+   * Initiates or resumes a Murakumo orchestration run that coordinates render plan generation, charter gate validation, and social post publication in sequence.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +115,15 @@ export namespace orchestrateMurakumoRun {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastRunAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly orchestrationState: ActionParam.PrimitiveType<'string'>;
+    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly runCount: ActionParam.PrimitiveType<'integer'>;
+    readonly runStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace orchestrateMurakumoRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a new pipeline run in the murakumo orchestration layer, coordinating render plan generation and social post distribution.
+     * Initiates or resumes a Murakumo orchestration run that coordinates render plan generation, charter gate validation, and social post publication in sequence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: orchestrateMurakumoRun.Params,
@@ -124,28 +148,31 @@ export namespace orchestrateMurakumoRun {
 }
 
 /**
- * Triggers a new pipeline run in the murakumo orchestration layer, coordinating render plan generation and social post distribution.
+ * Initiates or resumes a Murakumo orchestration run that coordinates render plan generation, charter gate validation, and social post publication in sequence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastRunAt
- * @param {ActionParam.PrimitiveType<"string">} orchestrationState
- * @param {ActionParam.PrimitiveType<"integer">} runCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
+ * @param {ActionParam.PrimitiveType<"string">} runStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface orchestrateMurakumoRun extends ActionDefinition<orchestrateMurakumoRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'orchestrateMurakumoRun';
-    description: 'Triggers a new pipeline run in the murakumo orchestration layer, coordinating render plan generation and social post distribution.';
+    description: 'Initiates or resumes a Murakumo orchestration run that coordinates render plan generation, charter gate validation, and social post publication in sequence.';
     displayName: 'Orchestrate Murakumo Run';
     modifiedEntities: {
       MurakumoRecord: {

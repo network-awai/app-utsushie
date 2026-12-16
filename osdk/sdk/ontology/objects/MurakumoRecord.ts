@@ -17,23 +17,38 @@ import type {
 
 export namespace MurakumoRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastRunAt'
-    | 'orchestrationState'
-    | 'runCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'retryCount'
+    | 'runStatus'
+    | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly orchestratedRenderPlans: RenderPlan.ObjectSet;
+    readonly orchestratedPlans: RenderPlan.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +82,33 @@ export namespace MurakumoRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastRunAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lastRunAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrchestrationState'
+     *   display name: 'RetryCount'
      */
-    readonly orchestrationState: $PropType['string'] | undefined;
+    readonly retryCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunCount'
+     *   display name: 'RunStatus'
      */
-    readonly runCount: $PropType['integer'] | undefined;
+    readonly runStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface MurakumoRecord extends $ObjectTypeDefinition {
     strictProps: MurakumoRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MurakumoRecord';
-    description: 'A record in the murakumo (雲) orchestration layer that coordinates render plan generation and social post lifecycle across the utsushie pipeline.';
+    description: 'An orchestration record tracking the full lifecycle of a Murakumo run, which coordinates render plan generation, charter gate validation, and social post publication.';
     displayName: 'Murakumo Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,30 @@ export interface MurakumoRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      orchestratedRenderPlans: $ObjectMetadata.Link<RenderPlan, true>;
+      orchestratedPlans: $ObjectMetadata.Link<RenderPlan, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +217,33 @@ export interface MurakumoRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastRunAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrchestrationState'
+       *   display name: 'RetryCount'
        */
-      orchestrationState: $PropertyDef<'string', 'nullable', 'single'>;
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunCount'
+       *   display name: 'RunStatus'
        */
-      runCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      runStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

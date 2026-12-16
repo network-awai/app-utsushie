@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RenderPlan } from './RenderPlan.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +20,24 @@ import type {
 export namespace KawarabanArticle {
   export type PropertyKeys =
     | 'bodyText'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'editionNumber'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'headline'
-    | 'isVerified'
-    | 'publishedAt'
+    | 'ontologyVerificationState'
+    | 'publicationDate'
+    | 'repositoryAnchorId'
+    | 'sourceWireId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly renderPlans: RenderPlan.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceArticle: $SingleLinkAccessor<RenderPlan>;
   }
 
   export interface Props {
@@ -44,15 +50,15 @@ export namespace KawarabanArticle {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EditionNumber'
+     *   display name: 'CreatedAt'
      */
-    readonly editionNumber: $PropType['integer'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +92,27 @@ export namespace KawarabanArticle {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'PublicationDate'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly publicationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceWireId'
+     */
+    readonly sourceWireId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +155,7 @@ export interface KawarabanArticle extends $ObjectTypeDefinition {
     strictProps: KawarabanArticle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KawarabanArticle';
-    description: 'A bounded news record from the kawaraban (瓦版) printed broadsheet source medium, serving as the input artifact for utsushie video projection.';
+    description: 'A bounded news article record sourced from the etzhayyim/com-etzhayyim-kawaraban wire medium, serving as the sole input artifact for utsushie rendering.';
     displayName: 'Kawaraban Article';
     icon: {
       type: 'blueprint';
@@ -146,13 +164,15 @@ export interface KawarabanArticle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      renderPlans: $ObjectMetadata.Link<RenderPlan, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceArticle: $ObjectMetadata.Link<RenderPlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +187,15 @@ export interface KawarabanArticle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EditionNumber'
+       *   display name: 'CreatedAt'
        */
-      editionNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +229,27 @@ export interface KawarabanArticle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'PublicationDate'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      publicationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceWireId'
+       */
+      sourceWireId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

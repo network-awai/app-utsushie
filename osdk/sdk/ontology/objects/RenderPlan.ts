@@ -21,27 +21,35 @@ import type {
 
 export namespace RenderPlan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeterministic'
     | 'narrationLanguage'
-    | 'sceneCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceArticleId'
     | 'totalDurationSeconds'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatingCharterGate: $SingleLinkAccessor<CharterGate>;
-    readonly orchestratingMurakumoRecord: $SingleLinkAccessor<MurakumoRecord>;
-    readonly sceneSegments: SceneSegment.ObjectSet;
-    readonly socialPosts: SocialPost.ObjectSet;
-    readonly sourceArticle: $SingleLinkAccessor<KawarabanArticle>;
+    readonly gatedArtifact: $SingleLinkAccessor<CharterGate>;
+    readonly orchestratingRun: $SingleLinkAccessor<MurakumoRecord>;
+    readonly parentPlan: $SingleLinkAccessor<SceneSegment>;
+    readonly renderPlans: KawarabanArticle.ObjectSet;
+    readonly sourcePlan: $SingleLinkAccessor<SocialPost>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +83,27 @@ export namespace RenderPlan {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeterministic'
-     */
-    readonly isDeterministic: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'NarrationLanguage'
      */
     readonly narrationLanguage: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SceneCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sceneCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceArticleId'
+     */
+    readonly sourceArticleId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -138,7 +152,7 @@ export interface RenderPlan extends $ObjectTypeDefinition {
     strictProps: RenderPlan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RenderPlan';
-    description: 'A deterministic plan containing scenes and narration sequences produced by the render_plan method, ready for video assembly without model invocation at R0.';
+    description: 'An offline render-plan artifact that specifies how a kawaraban article is to be transformed into a narrated multilingual video, including scene segmentation and audio track configu';
     displayName: 'Render Plan';
     icon: {
       type: 'blueprint';
@@ -147,22 +161,28 @@ export interface RenderPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatingCharterGate: $ObjectMetadata.Link<CharterGate, false>;
-      orchestratingMurakumoRecord: $ObjectMetadata.Link<MurakumoRecord, false>;
-      sceneSegments: $ObjectMetadata.Link<SceneSegment, true>;
-      socialPosts: $ObjectMetadata.Link<SocialPost, true>;
-      sourceArticle: $ObjectMetadata.Link<KawarabanArticle, false>;
+      gatedArtifact: $ObjectMetadata.Link<CharterGate, false>;
+      orchestratingRun: $ObjectMetadata.Link<MurakumoRecord, false>;
+      parentPlan: $ObjectMetadata.Link<SceneSegment, false>;
+      renderPlans: $ObjectMetadata.Link<KawarabanArticle, true>;
+      sourcePlan: $ObjectMetadata.Link<SocialPost, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,21 +216,27 @@ export interface RenderPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeterministic'
-       */
-      isDeterministic: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'NarrationLanguage'
        */
       narrationLanguage: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SceneCount'
+       *   display name: 'OntologyVerificationState'
        */
-      sceneCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceArticleId'
+       */
+      sourceArticleId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

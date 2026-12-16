@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for network-awai/app-utsushie
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.utsushienewsvideo.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-utsushie")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1882)
+    (:md/sha256 "7f299d418dd8ddbfd47a4cc40774aeb941c390cae934f82542633d6442cbcb02"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "MATURITY.md")
+    (:md/role :doc)
+    (:md/bytes 988)
+    (:md/sha256 "1f12cbe4fc24ad5997170e27e0d00da9935c25c0dd9b5d68cc9945765bfa11bf"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4218)
+    (:md/sha256 "3b96d6353342ba05d6f9cf0a08fbb1dc1055d41ee53258edc6c81a099d6f83ae"))
+
+)

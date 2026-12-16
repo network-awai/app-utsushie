@@ -2,7 +2,7 @@
   "actionTypes": {
     "generate-render-plan": {
       "apiName": "generate-render-plan",
-      "description": "Produces a deterministic render plan from a kawaraban article by invoking the render_plan method, generating scenes and narration without model calls at R0.",
+      "description": "Creates a new RenderPlan from a KawarabanArticle, computing scene segments, narration language, and total duration based on article length and content analysis.",
       "displayName": "Generate Render Plan",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,15 +109,6 @@
             }
           }
         },
-        "isDeterministic": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsDeterministic",
-          "required": false,
-          "typeClasses": []
-        },
         "narrationLanguage": {
           "dataType": {
             "type": "string"
@@ -118,12 +118,30 @@
           "required": true,
           "typeClasses": []
         },
-        "sceneCount": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SceneCount",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceArticleId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceArticleId",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +178,7 @@
     },
     "orchestrate-murakumo-run": {
       "apiName": "orchestrate-murakumo-run",
-      "description": "Triggers a new pipeline run in the murakumo orchestration layer, coordinating render plan generation and social post distribution.",
+      "description": "Initiates or resumes a Murakumo orchestration run that coordinates render plan generation, charter gate validation, and social post publication in sequence.",
       "displayName": "Orchestrate Murakumo Run",
       "operations": [
         {
@@ -169,6 +187,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -258,39 +294,48 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastRunAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastRunAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "orchestrationState": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrchestrationState",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "runCount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "retryCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "RunCount",
+          "displayName": "RetryCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "runStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RunStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "startedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "StartedAt",
           "required": true,
           "typeClasses": []
         },
@@ -318,7 +363,7 @@
     },
     "publish-social-post": {
       "apiName": "publish-social-post",
-      "description": "Publishes a validated social post to the AT Protocol presentation edge, making the utsushie video content available on the network.",
+      "description": "Transitions a SocialPost from queued state to published, assigning an AT Protocol URI and recording the publication timestamp.",
       "displayName": "Publish Social Post",
       "operations": [
         {
@@ -327,6 +372,24 @@
         }
       ],
       "parameters": {
+        "atProtocolUri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AtProtocolUri",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -416,31 +479,49 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": true,
-          "typeClasses": []
-        },
-        "postText": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostText",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "state": {
+        "postState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "State",
+          "displayName": "PostState",
           "required": true,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "renderPlanId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RenderPlanId",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -467,7 +548,7 @@
     },
     "transition-social-post-state": {
       "apiName": "transition-social-post-state",
-      "description": "Advances a social post through its state machine lifecycle, moving from draft to review to published or rejected states.",
+      "description": "Advances a SocialPost through its state machine (draft → queued → published → archived) with state transition validation.",
       "displayName": "Transition Social Post State",
       "operations": [
         {
@@ -476,6 +557,24 @@
         }
       ],
       "parameters": {
+        "atProtocolUri": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AtProtocolUri",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -565,31 +664,49 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": true,
-          "typeClasses": []
-        },
-        "postText": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostText",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "state": {
+        "postState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "State",
+          "displayName": "PostState",
           "required": true,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "renderPlanId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RenderPlanId",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -616,7 +733,7 @@
     },
     "validate-charter-gate": {
       "apiName": "validate-charter-gate",
-      "description": "Evaluates a charter gate against a render plan or social post to determine whether the artifact passes governance constraints before progression.",
+      "description": "Evaluates a RenderPlan or SocialPost against charter constraints, producing a CharterGate record with pass/fail determination and validation digest.",
       "displayName": "Validate Charter Gate",
       "operations": [
         {
@@ -625,6 +742,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -688,21 +814,12 @@
             }
           }
         },
-        "failureCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "FailureCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "gateName": {
+        "gateType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "GateName",
+          "displayName": "GateType",
           "required": true,
           "typeClasses": []
         },
@@ -741,13 +858,31 @@
             }
           }
         },
-        "isPassed": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "passed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPassed",
+          "displayName": "Passed",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -775,117 +910,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-utsushie under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CharterGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -894,10 +1021,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "gatedRenderPlans",
+          "apiName": "charterGates",
           "cardinality": "MANY",
-          "displayName": "gatedRenderPlans",
-          "linkTypeRid": "ri.CharterGate.charter-gate-to-render-plan.RenderPlan",
+          "displayName": "charterGates",
+          "linkTypeRid": "ri.CharterGate.charter-gate-for-artifact.RenderPlan",
           "objectTypeApiName": "RenderPlan",
           "status": "ACTIVE"
         }
@@ -906,7 +1033,7 @@
         "aliases": [],
         "apiName": "CharterGate",
         "datasources": [],
-        "description": "A governance gate that validates render plans and social posts against repository charter contracts before allowing progression.",
+        "description": "A governance checkpoint artifact that validates whether a render plan or social post satisfies charter constraints before allowing execution or publication.",
         "displayName": "Charter Gate",
         "icon": {
           "color": "#2D72D2",
@@ -916,6 +1043,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CharterGate.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -976,24 +1115,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "failureCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "FailureCount",
-            "rid": "ri.CharterGate.failureCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "gateName": {
+          "gateType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GateName",
-            "rid": "ri.CharterGate.gateName",
+            "displayName": "GateType",
+            "rid": "ri.CharterGate.gateType",
             "status": {
               "type": "active"
             },
@@ -1012,12 +1139,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPassed": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CharterGate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "passed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPassed",
-            "rid": "ri.CharterGate.isPassed",
+            "displayName": "Passed",
+            "rid": "ri.CharterGate.passed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CharterGate.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1058,7 +1209,7 @@
     "KawarabanArticle": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1067,11 +1218,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "renderPlans",
-          "cardinality": "MANY",
-          "displayName": "renderPlans",
-          "linkTypeRid": "ri.KawarabanArticle.kawaraban-article-to-render-plan.RenderPlan",
+          "apiName": "sourceArticle",
+          "cardinality": "ONE",
+          "displayName": "sourceArticle",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RenderPlan.render-plan-for-article.KawarabanArticle",
           "objectTypeApiName": "RenderPlan",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.utsushie-news-video-to-repository-anchor.KawarabanArticle",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.utsushie-news-video-to-canonical-parent.KawarabanArticle",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1079,7 +1249,7 @@
         "aliases": [],
         "apiName": "KawarabanArticle",
         "datasources": [],
-        "description": "A bounded news record from the kawaraban (瓦版) printed broadsheet source medium, serving as the input artifact for utsushie video projection.",
+        "description": "A bounded news article record sourced from the etzhayyim/com-etzhayyim-kawaraban wire medium, serving as the sole input artifact for utsushie rendering.",
         "displayName": "Kawaraban Article",
         "icon": {
           "color": "#2D72D2",
@@ -1101,24 +1271,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.KawarabanArticle.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KawarabanArticle.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "editionNumber": {
+          "createdAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "EditionNumber",
-            "rid": "ri.KawarabanArticle.editionNumber",
+            "displayName": "CreatedAt",
+            "rid": "ri.KawarabanArticle.createdAt",
             "status": {
               "type": "active"
             },
@@ -1185,24 +1355,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.KawarabanArticle.isVerified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KawarabanArticle.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publishedAt": {
+          "publicationDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "PublishedAt",
-            "rid": "ri.KawarabanArticle.publishedAt",
+            "displayName": "PublicationDate",
+            "rid": "ri.KawarabanArticle.publicationDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KawarabanArticle.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceWireId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceWireId",
+            "rid": "ri.KawarabanArticle.sourceWireId",
             "status": {
               "type": "active"
             },
@@ -1243,7 +1437,7 @@
     "MurakumoRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1252,10 +1446,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "orchestratedRenderPlans",
+          "apiName": "orchestratedPlans",
           "cardinality": "MANY",
-          "displayName": "orchestratedRenderPlans",
-          "linkTypeRid": "ri.MurakumoRecord.murakumo-record-to-render-plan.RenderPlan",
+          "displayName": "orchestratedPlans",
+          "linkTypeRid": "ri.MurakumoRecord.murakumo-orchestrates.RenderPlan",
           "objectTypeApiName": "RenderPlan",
           "status": "ACTIVE"
         }
@@ -1264,7 +1458,7 @@
         "aliases": [],
         "apiName": "MurakumoRecord",
         "datasources": [],
-        "description": "A record in the murakumo (雲) orchestration layer that coordinates render plan generation and social post lifecycle across the utsushie pipeline.",
+        "description": "An orchestration record tracking the full lifecycle of a Murakumo run, which coordinates render plan generation, charter gate validation, and social post publication.",
         "displayName": "Murakumo Record",
         "icon": {
           "color": "#2D72D2",
@@ -1274,6 +1468,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MurakumoRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.MurakumoRecord.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1334,48 +1552,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.MurakumoRecord.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastRunAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastRunAt",
-            "rid": "ri.MurakumoRecord.lastRunAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "orchestrationState": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OrchestrationState",
-            "rid": "ri.MurakumoRecord.orchestrationState",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MurakumoRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runCount": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MurakumoRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retryCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "RunCount",
-            "rid": "ri.MurakumoRecord.runCount",
+            "displayName": "RetryCount",
+            "rid": "ri.MurakumoRecord.retryCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "runStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RunStatus",
+            "rid": "ri.MurakumoRecord.runStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "startedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "StartedAt",
+            "rid": "ri.MurakumoRecord.startedAt",
             "status": {
               "type": "active"
             },
@@ -1416,7 +1646,7 @@
     "RenderPlan": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1425,45 +1655,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceArticle",
-          "cardinality": "ONE",
-          "displayName": "sourceArticle",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KawarabanArticle.kawaraban-article-to-render-plan.RenderPlan",
+          "apiName": "renderPlans",
+          "cardinality": "MANY",
+          "displayName": "renderPlans",
+          "linkTypeRid": "ri.RenderPlan.render-plan-for-article.KawarabanArticle",
           "objectTypeApiName": "KawarabanArticle",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sceneSegments",
-          "cardinality": "MANY",
-          "displayName": "sceneSegments",
-          "linkTypeRid": "ri.RenderPlan.render-plan-to-scene-segment.SceneSegment",
+          "apiName": "parentPlan",
+          "cardinality": "ONE",
+          "displayName": "parentPlan",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SceneSegment.scene-segment-of-plan.RenderPlan",
           "objectTypeApiName": "SceneSegment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "socialPosts",
-          "cardinality": "MANY",
-          "displayName": "socialPosts",
-          "linkTypeRid": "ri.RenderPlan.render-plan-to-social-post.SocialPost",
+          "apiName": "sourcePlan",
+          "cardinality": "ONE",
+          "displayName": "sourcePlan",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SocialPost.social-post-from-plan.RenderPlan",
           "objectTypeApiName": "SocialPost",
           "status": "ACTIVE"
         },
         {
-          "apiName": "gatingCharterGate",
+          "apiName": "gatedArtifact",
           "cardinality": "ONE",
-          "displayName": "gatingCharterGate",
+          "displayName": "gatedArtifact",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CharterGate.charter-gate-to-render-plan.RenderPlan",
+          "linkTypeRid": "ri.CharterGate.charter-gate-for-artifact.RenderPlan",
           "objectTypeApiName": "CharterGate",
           "status": "ACTIVE"
         },
         {
-          "apiName": "orchestratingMurakumoRecord",
+          "apiName": "orchestratingRun",
           "cardinality": "ONE",
-          "displayName": "orchestratingMurakumoRecord",
+          "displayName": "orchestratingRun",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MurakumoRecord.murakumo-record-to-render-plan.RenderPlan",
+          "linkTypeRid": "ri.MurakumoRecord.murakumo-orchestrates.RenderPlan",
           "objectTypeApiName": "MurakumoRecord",
           "status": "ACTIVE"
         }
@@ -1472,7 +1703,7 @@
         "aliases": [],
         "apiName": "RenderPlan",
         "datasources": [],
-        "description": "A deterministic plan containing scenes and narration sequences produced by the render_plan method, ready for video assembly without model invocation at R0.",
+        "description": "An offline render-plan artifact that specifies how a kawaraban article is to be transformed into a narrated multilingual video, including scene segmentation and audio track configu",
         "displayName": "Render Plan",
         "icon": {
           "color": "#2D72D2",
@@ -1482,6 +1713,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RenderPlan.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1542,18 +1785,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeterministic": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsDeterministic",
-            "rid": "ri.RenderPlan.isDeterministic",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "narrationLanguage": {
             "dataType": {
               "type": "string"
@@ -1566,12 +1797,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sceneCount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SceneCount",
-            "rid": "ri.RenderPlan.sceneCount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RenderPlan.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RenderPlan.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceArticleId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceArticleId",
+            "rid": "ri.RenderPlan.sourceArticleId",
             "status": {
               "type": "active"
             },
@@ -1624,7 +1879,7 @@
     "SceneSegment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1633,11 +1888,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentRenderPlan",
-          "cardinality": "ONE",
-          "displayName": "parentRenderPlan",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RenderPlan.render-plan-to-scene-segment.SceneSegment",
+          "apiName": "sceneSegments",
+          "cardinality": "MANY",
+          "displayName": "sceneSegments",
+          "linkTypeRid": "ri.SceneSegment.scene-segment-of-plan.RenderPlan",
           "objectTypeApiName": "RenderPlan",
           "status": "ACTIVE"
         }
@@ -1646,7 +1900,7 @@
         "aliases": [],
         "apiName": "SceneSegment",
         "datasources": [],
-        "description": "An individual scene within a render plan, mapping a portion of the kawaraban article to a visual and audio segment.",
+        "description": "A discrete temporal segment within a render plan, representing one visual scene with associated narration timing and transition metadata.",
         "displayName": "Scene Segment",
         "icon": {
           "color": "#2D72D2",
@@ -1656,6 +1910,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SceneSegment.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1728,12 +1994,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "narrationText": {
+          "narrationScript": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "NarrationText",
-            "rid": "ri.SceneSegment.narrationText",
+            "displayName": "NarrationScript",
+            "rid": "ri.SceneSegment.narrationScript",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SceneSegment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SceneSegment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1746,6 +2036,18 @@
             },
             "displayName": "SequenceIndex",
             "rid": "ri.SceneSegment.sequenceIndex",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "transitionType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TransitionType",
+            "rid": "ri.SceneSegment.transitionType",
             "status": {
               "type": "active"
             },
@@ -1798,7 +2100,7 @@
     "SocialPost": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1807,11 +2109,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceRenderPlan",
-          "cardinality": "ONE",
-          "displayName": "sourceRenderPlan",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RenderPlan.render-plan-to-social-post.SocialPost",
+          "apiName": "socialPosts",
+          "cardinality": "MANY",
+          "displayName": "socialPosts",
+          "linkTypeRid": "ri.SocialPost.social-post-from-plan.RenderPlan",
           "objectTypeApiName": "RenderPlan",
           "status": "ACTIVE"
         }
@@ -1820,7 +2121,7 @@
         "aliases": [],
         "apiName": "SocialPost",
         "datasources": [],
-        "description": "A social media post managed through the state machine, representing the AT Protocol presentation edge for utsushie video distribution.",
+        "description": "A distribution artifact representing a rendered utsushie video ready for publication on the Aozora/AT Protocol presentation edge.",
         "displayName": "Social Post",
         "icon": {
           "color": "#2D72D2",
@@ -1830,6 +2131,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "atProtocolUri": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AtProtocolUri",
+            "rid": "ri.SocialPost.atProtocolUri",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialPost.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1890,36 +2215,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.SocialPost.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialPost.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postText": {
+          "postState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostText",
-            "rid": "ri.SocialPost.postText",
+            "displayName": "PostState",
+            "rid": "ri.SocialPost.postState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "state": {
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.SocialPost.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderPlanId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "State",
-            "rid": "ri.SocialPost.state",
+            "displayName": "RenderPlanId",
+            "rid": "ri.SocialPost.renderPlanId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialPost.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1956,54 +2305,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "utsushieNewsVideoGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "utsushieNewsVideoGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.utsushie-news-video-to-repository-anchor.KawarabanArticle",
+          "objectTypeApiName": "KawarabanArticle",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "utsushieNewsVideoDomainItems",
+          "cardinality": "MANY",
+          "displayName": "utsushieNewsVideoDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.utsushie-news-video-to-canonical-parent.KawarabanArticle",
+          "objectTypeApiName": "KawarabanArticle",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppUtsushie",
-    "description": "Ontology for the utsushie (写し絵) Edo-period magic-lantern moving-picture medium that transforms kawaraban news broadsheets into deterministic narrated video render plans.",
-    "displayName": "Utsushie News-to-Video Medium",
+    "description": "Governed ontology for the utsushie (写し絵) Edo-period magic-lantern moving-picture medium that transforms kawaraban news articles into narrated multilingual video render plans and social distribution ar",
+    "displayName": "Utsushie News-to-Video Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-utsushie-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
